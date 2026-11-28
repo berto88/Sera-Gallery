@@ -22,17 +22,6 @@
     "createdAt": "2026-11-27"
   },
   {
-    "id": "obra-001",
-    "title": "Composición I",
-    "description": {
-      "es": "Capas de tierra y luz dorada que se superponen como recuerdos. (obra de demostración)",
-      "en": "Layers of earth and golden light overlapping like memories. (demo artwork)"
-    },
-    "image": "assets/artworks/obra-001.svg",
-    "year": 2026,
-    "createdAt": "2026-11-20"
-  },
-  {
     "id": "obra-002",
     "title": "Silencio",
     "description": {
