@@ -1,5 +1,39 @@
 [
  {
+  "id": "post-mxi3wm3wke7",
+  "stages": [
+   {
+    "type": "inspiration",
+    "date": "",
+    "text": {
+     "es": "insp",
+     "en": "insp"
+    },
+    "images": [
+     "assets/creative-process/mxi3wlmby18l.webp"
+    ]
+   },
+   {
+    "type": "process",
+    "date": "",
+    "text": {
+     "es": "proceso",
+     "en": "proces"
+    },
+    "images": [
+     "assets/creative-process/mxi3wo1p72rd.webp"
+    ]
+   }
+  ],
+  "published": true,
+  "title": {
+   "es": "2027 Oda al modernismo",
+   "en": "2027 Oda to modernism"
+  },
+  "date": "2027-01-01",
+  "artwork": "obra-mwzi1x52"
+ },
+ {
   "id": "post-demo",
   "title": {
    "es": "Composición I: del boceto a la obra",
