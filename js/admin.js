@@ -1,7 +1,7 @@
 (()=>{
 const S=Sera,D=document,$=s=>D.querySelector(s),T=S.t,E=S.esc;
 let tok=sessionStorage.getItem('sera-tok'),data=[];
-const msg=(el,k,c)=>{el.className='msg '+(c||'');el.dataset.k=k;el.textContent=k?T(k):''};
+const msg=(el,k,c)=>{el.className='msg '+(el.id==='am'?'admin-toast ':'')+(c||'');el.dataset.k=k;el.textContent=k?T(k):'';el.setAttribute('aria-live','polite')};
 const api=async(p,m='GET',b)=>{let r;try{r=await fetch(S.C.api+p,{method:m,headers:{'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{})},body:b&&JSON.stringify(b)})}catch{throw Error('admin.net')}
  const j=await r.json().catch(()=>({}));if(r.status===401&&tok){out();throw Error('admin.expired')}if(!r.ok)throw Error(j.error||'admin.err');return j};
 const show=()=>{$('#login').hidden=!!tok;$('#dash').hidden=!tok;if(tok)refresh()};

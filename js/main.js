@@ -17,7 +17,7 @@ $('#hdr').innerHTML=`<a class="logo" href="index.html" data-artist></a><button c
 $('.burger').onclick=e=>{const o=$('#nav').classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o)};
 $$('.lang button').forEach(b=>b.onclick=()=>{S.lang=b.dataset.l;try{localStorage.setItem('sera-lang',S.lang)}catch{}apply()});
 
-const foot=$('#ftr');if(foot&&!foot.querySelector('.guide-link'))foot.insertAdjacentHTML('beforeend',`<p class="guide-link"><a href="manual.html" data-i18n="guide.link">Guía de uso</a></p>`);
+// La guía se mantiene accesible únicamente desde el botón del panel de administración.
 
 // Transiciones suaves entre páginas
 D.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||a.target||e.metaKey||e.ctrlKey||a.origin!==location.origin||(a.hash&&a.pathname===location.pathname))return;e.preventDefault();D.body.classList.add('out');setTimeout(()=>location.href=a.href,350)});

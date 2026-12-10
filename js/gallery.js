@@ -3,8 +3,8 @@ const S=Sera,D=document,ST=D.getElementById('stage'),DR=D.getElementById('doors'
 let W=[],C=[],yr='all',view=[],mode={};
 const pv=()=>/preview/.test(location.hash),H=()=>new URLSearchParams(location.hash.slice(1)),e=S.esc;
 // Puertas → vestíbulo (si se llega con enlace directo a una exposición/obra no se reproducen)
-if(location.hash||matchMedia('(prefers-reduced-motion:reduce)').matches){DR.remove();ST.classList.add('in')}
-else{const open=()=>{if(DR.classList.contains('open'))return;DR.classList.add('open');ST.classList.add('in');setTimeout(()=>DR.remove(),3200)};DR.onclick=open;setTimeout(open,900)}
+if(location.hash){DR.remove();ST.classList.add('in')}
+else{const open=()=>{if(DR.classList.contains('open'))return;DR.classList.add('open');ST.classList.add('in');setTimeout(()=>DR.remove(),3300)};DR.onclick=open;requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(open,350)))}
 const col=id=>C.find(c=>c.id===id),items=c=>c?c.works.map(i=>W.find(w=>w.id===i)).filter(Boolean):W;
 const cnt=a=>`${a.length} ${S.t(a.length===1?'lobby.one':'lobby.many')}`,cov=(c,a)=>c.cover||a[0]?.image||'';
 const LS=[7,5,5,7,6,6],AR=['4/3','3/4','1/1','3/4','4/3','1/1'],SP=[7,5,4,8,5,7],AL=['start','end','center','start','center','end'];
