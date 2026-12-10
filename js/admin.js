@@ -1,7 +1,16 @@
 (()=>{
 const S=Sera,D=document,$=s=>D.querySelector(s),T=S.t,E=S.esc;
 let tok=sessionStorage.getItem('sera-tok'),data=[];
-const msg=(el,k,c)=>{el.className='msg '+(el.id==='am'?'admin-toast ':'')+(c||'');el.dataset.k=k;el.textContent=k?T(k):'';el.setAttribute('aria-live','polite')};
+let toastTimer;
+const msg=(el,k,c)=>{
+ clearTimeout(toastTimer);
+ el.className='msg '+(el.id==='am'?'admin-toast ':'')+(c||'');
+ el.dataset.k=k;el.textContent=k?T(k):'';el.setAttribute('aria-live','polite');
+ // Los avisos de resultado desaparecen solos; los estados de espera permanecen.
+ if(el.id==='am'&&k&&c!=='pending'&&(c==='ok'||c==='err'||k==='admin.slow')){
+   toastTimer=setTimeout(()=>{if(el.dataset.k===k){el.textContent='';el.dataset.k='';el.className='msg admin-toast'}},c==='err'?9000:5500);
+ }
+};
 const api=async(p,m='GET',b)=>{let r;try{r=await fetch(S.C.api+p,{method:m,headers:{'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{})},body:b&&JSON.stringify(b)})}catch{throw Error('admin.net')}
  const j=await r.json().catch(()=>({}));if(r.status===401&&tok){out();throw Error('admin.expired')}if(!r.ok)throw Error(j.error||'admin.err');return j};
 const show=()=>{$('#login').hidden=!!tok;$('#dash').hidden=!tok;if(tok)refresh()};
@@ -9,7 +18,7 @@ const out=()=>{tok=null;sessionStorage.removeItem('sera-tok');show()};
 const refresh=async()=>{try{data=await S.load()}catch{data=[]}draw()};
 const draw=()=>{$('#list').innerHTML=data.map(a=>`<article class="row" data-id="${E(a.id)}"><img src="${E(a.image)}" alt=""><div><h3>${E(a.title)}</h3><small>${a.year||''}</small><p>${E(S.loc(a.description))}</p></div><div class="acts"><button class="btn sm" data-a="edit">${T('admin.edit')}</button><button class="btn sm ghost" data-a="del">${T('admin.del')}</button></div></article>`).join('')||`<p class="st">${T('admin.empty')}</p>`};
 // Tras publicar, GitHub Actions y Pages tardan ~1-2 min: se consulta el JSON hasta detectar el cambio.
-const poll=async prev=>{const m=$('#am');msg(m,'admin.sending');for(let k=0;k<24;k++){await new Promise(r=>setTimeout(r,5000));try{const d=await S.load();if(JSON.stringify(d)!==prev){data=d;draw();msg(m,'admin.published','ok');return true}}catch{}}msg(m,'admin.slow','ok');return false};
+const poll=async prev=>{const m=$('#am');msg(m,'admin.sending','pending');for(let k=0;k<24;k++){await new Promise(r=>setTimeout(r,5000));try{const d=await S.load();if(JSON.stringify(d)!==prev){data=d;draw();msg(m,'admin.published','ok');return true}}catch{}}msg(m,'admin.slow','ok');return false};
 const prep=f=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,2000/Math.max(im.width,im.height)),c=D.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>{const r=new FileReader();r.onload=()=>res({b64:r.result.split(',')[1],ext:b.type==='image/webp'?'webp':'png'});r.readAsDataURL(b)},'image/webp',.88)};im.onerror=()=>rej(Error('admin.badType'));im.src=URL.createObjectURL(f)});
 const check=f=>!f?'admin.needImg':!/^image\/(jpe?g|png|webp)$/.test(f.type)?'admin.badType':f.size>S.C.maxMB*1048576?'admin.big':'';
 

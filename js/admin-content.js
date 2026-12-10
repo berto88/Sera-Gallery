@@ -5,7 +5,15 @@ const st={};let cur=null,WK=[];
 const uid=p=>p+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const un=fd=>{const o={};for(const[k,v]of fd){const p=k.split('.');let c=o;p.slice(0,-1).forEach(x=>c=c[x]??={});const l=p.at(-1);c[l]=l in c?[].concat(c[l],v):v}return o};
 const fl=x=>[].concat(x||[]).filter(f=>f&&f.size),ar=o=>Object.keys(o||{}).sort((a,b)=>Number(a)-Number(b)).map(k=>o[k]),arr=k=>k==='insp'?(st.insp?.items||[]):(st[k]||[]);
-const up=async(f,fo)=>{if(!/^image\/(jpe?g|png|webp)$/.test(f.type))throw Error('admin.badType');if(f.size>S.C.maxMB*1048576)throw Error('admin.big');const{b64,ext}=await A.prep(f);return(await A.api('/upload','POST',{folder:fo,image:b64,ext})).path};
+const up=async(f,fo)=>{
+ if(!f||!f.size)throw Error('admin.needImg');
+ if(!/^image\/(jpe?g|png|webp)$/.test(f.type))throw Error('admin.badType');
+ if(f.size>S.C.maxMB*1048576)throw Error('admin.big');
+ const{b64,ext}=await A.prep(f);
+ const result=await A.api('/upload','POST',{folder:fo,image:b64,ext});
+ if(!result?.path)throw Error('admin.uploadFailed');
+ return result.path;
+};
 const one=async(o,n,fo)=>o[n+'_clear']?'':o[n+'_f']?.size?up(o[n+'_f'],fo):o[n]||'';
 const inp=(n,k,v,x='')=>`<label>${T(k)}<input name="${n}" value="${E(v)}" ${x}></label>`;
 const bi=(n,k,o,ta)=>['es','en'].map(l=>`<label>${T(k)} (${l.toUpperCase()})${ta?`<textarea name="${n}.${l}" rows="3">${E(o?.[l])}</textarea>`:`<input name="${n}.${l}" value="${E(o?.[l])}">`}</label>`).join('');
@@ -21,19 +29,33 @@ proc:{n:'creative-process',pv:()=>'process.html#preview',tt:p=>L(p.title),mk:()=
  form:p=>bi('title','admin.titleF',p.title)+inp('date','admin.date',p.date||'','type="date"')+`<label>${T('admin.artwork')}<select name="artwork"><option value="">${T('admin.none')}</option>${WK.map(w=>`<option value="${E(w.id)}"${w.id===p.artwork?' selected':''}>${E(w.title)}</option>`).join('')}</select></label>`+ck('published','admin.publishedF',p.published)+`<h3>${T('admin.stages')}</h3><div id="sgs" data-n="${(p.stages||[]).length}">${(p.stages||[]).map(stg).join('')}</div><button type="button" class="btn sm ghost" data-x="stage">${T('admin.addStage')}</button>`,
  rd:async(f,o,p)=>{const stages=[];for(const s of ar(o.st)){const images=[].concat(s.keep||[]);for(const x of fl(s.files))images.push(await up(x,'creative-process'));stages.push({type:s.type,date:s.date||'',text:s.text,images})}return{...p,title:o.title,date:o.date||'',artwork:o.artwork||'',published:!!o.published,stages}}},
 insp:{n:'inspiration',pv:()=>'inspiration.html#preview',tt:i=>L(i.title)||L(i.text),mk:()=>({id:uid('insp'),category:st.insp.categories[0]?.id||'',published:false}),
- form:i=>bi('title','admin.titleF',i.title)+bi('text','admin.text',i.text,1)+`<label>${T('admin.category')}<select name="category" required>${st.insp.categories.map(c=>`<option value="${E(c.id)}"${c.id===i.category?' selected':''}>${E(L(c.name))}</option>`).join('')}</select></label>`+inp('date','admin.date',i.date||'','type="date"')+im('image','admin.image',i.image)+ck('published','admin.publishedF',i.published),
+ form:i=>bi('title','admin.titleF',i.title)+bi('text','admin.text',i.text,1)+`<label>${T('admin.category')}<select name="category" required ${st.insp.categories.length?'':'disabled'}>${st.insp.categories.map(c=>`<option value="${E(c.id)}"${c.id===i.category?' selected':''}>${E(L(c.name))}</option>`).join('')}</select></label>${st.insp.categories.length?'':`<p class="form-note">${T('admin.addCategoryFirst')}</p>`}`+inp('date','admin.date',i.date||'','type="date"')+im('image','admin.image',i.image)+ck('published','admin.publishedF',i.published),
  rd:async(f,o,i)=>{const title=o.title||{es:'',en:''},body=o.text||{es:'',en:''};if(!title.es?.trim()&&!title.en?.trim()&&!body.es?.trim()&&!body.en?.trim())throw Error('admin.inspRequired');if(!o.category)throw Error('admin.inspCategory');return{...i,title,text:body,category:o.category,date:o.date||'',image:await one(o,'image','inspiration'),published:f.has('published')}}}};
-const err=x=>A.msg($('#am'),x.message,'err');
-const persist=async k=>{try{A.msg($('#am'),'admin.publishing');await A.api('/data/'+ENT[k].n,'PUT',{data:st[k]});A.msg($('#am'),'admin.saved','ok')}catch(x){err(x);throw x}};
+const pane=k=>$('#t-'+k);
+const local=(k,s)=>$(s,pane(k));
+const err=x=>A.msg($('#am'),x.message||'admin.err','err');
+const persist=async k=>{
+ try{
+  A.msg($('#am'),'admin.publishing','pending');
+  await A.api('/data/'+ENT[k].n,'PUT',{data:st[k]});
+  A.msg($('#am'),'admin.saved','ok');
+ }catch(x){err(x);throw x}
+};
 const view=async(k,reload=1)=>{cur=k;const e=ENT[k];
- try{if(reload){const d=await A.api('/data/'+e.n);st[k]=k==='insp'?{categories:[],items:[],...d}:d;WK=await S.load()}if(k==='insp'){st.insp.categories=Array.isArray(st.insp.categories)?st.insp.categories:[];st.insp.items=Array.isArray(st.insp.items)?st.insp.items:[]}}catch(x){return err(x)}
+ try{
+ if(reload){
+  const d=await A.api('/data/'+e.n);
+  st[k]=k==='insp'?{categories:[],items:[],...d}:d;
+  try{WK=await S.load()}catch{WK=[]}
+ }
+ if(k==='insp'){st.insp.categories=Array.isArray(st.insp.categories)?st.insp.categories:[];st.insp.items=Array.isArray(st.insp.items)?st.insp.items:[]}}catch(x){return err(x)}
  $('#t-'+k).innerHTML=`<div class="bar"><button class="btn sm" data-x="new">${T('admin.new')}</button></div><p class="admin-help">${T('admin.help'+k.charAt(0).toUpperCase()+k.slice(1))}</p><div id="ed"></div>${k==='insp'?`<form class="card" id="cf"><label>${T('admin.cats')}<textarea name="c" rows="5">${E(st.insp.categories.map(c=>[c.id,c.name.es,c.name.en].join(' | ')).join('\n'))}</textarea></label><button class="btn sm">${T('admin.saveCats')}</button></form>`:''}${arr(k).map((it,i)=>`<article class="row x" data-i="${i}"><div><h3>${E(e.tt(it)||'—')}</h3><span class="publish-state ${it.published===false?'':'live'}">${it.published===false?T('admin.draft'):T('admin.pub')}</span></div><div class="acts"><button class="btn sm ghost" data-x="up">↑</button><button class="btn sm ghost" data-x="dn">↓</button><a class="btn sm ghost" target="_blank" rel="noopener" href="${E(e.pv(it))}">${T('admin.preview')}</a><button class="btn sm" data-x="edit">${T('admin.edit')}</button><button class="btn sm ghost" data-x="del">${T('admin.del')}</button></div></article>`).join('')||`<p class="st">${T('admin.empty')}</p>`}`};
 const hc=k=>async ev=>{const b=ev.target.closest('[data-x],[data-mv]');if(!b)return;const a=arr(k),r=b.closest('.row'),i=r?+r.dataset.i:-1,x=b.dataset.x;
  if(b.dataset.mv){const w=b.closest('.wr');+b.dataset.mv<0?w.previousElementSibling?.before(w):w.nextElementSibling?.after(w);return}
  if(x==='rm')return b.closest('fieldset').remove();
- if(x==='stage'){const s=$('#sgs');s.insertAdjacentHTML('beforeend',stg({},+s.dataset.n));s.dataset.n=+s.dataset.n+1;return}
+ if(x==='stage'){const s=local(k,'#sgs');s.insertAdjacentHTML('beforeend',stg({},+s.dataset.n));s.dataset.n=+s.dataset.n+1;return}
  if(x==='cancel')return view(k,0);
- if(x==='new'||x==='edit'){$('#ed').innerHTML=`<form class="card" data-i="${i}">${ENT[k].form(x==='new'?ENT[k].mk():a[i])}<div class="acts"><button class="btn">${T('admin.save')}</button><button type="button" class="btn ghost" data-x="cancel">${T('admin.cancel')}</button></div></form>`;$('#ed').scrollIntoView({behavior:'smooth'});return}
+ if(x==='new'||x==='edit'){local(k,'#ed').innerHTML=`<form class="card" data-i="${i}">${ENT[k].form(x==='new'?ENT[k].mk():a[i])}<div class="acts"><button class="btn">${T('admin.save')}</button><button type="button" class="btn ghost" data-x="cancel">${T('admin.cancel')}</button></div></form>`;local(k,'#ed').scrollIntoView({behavior:'smooth'});return}
  if(x==='del'){if(!confirm(T('admin.confirmDel')))return;a.splice(i,1)}
  else if(x==='up'||x==='dn'){const j=i+(x==='up'?-1:1);if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]]}
  else return;
