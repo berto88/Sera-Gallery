@@ -43,7 +43,7 @@ export default{async fetch(req,env){
    if(!(await run({op:'add',id,image:path,...f})).ok)return out({error:'admin.err'},502);
    return out({id},202);
   }
-  if(req.method==='PUT'&&m[1]){if(!(await run({op:'update',id:m[1],...f})).ok)return out({error:'admin.err'},502);return out({id:m[1]},202)}
+  if(req.method==='PUT'&&m[1]){let image='';if(b.image){const ext=b.ext==='webp'?'webp':b.ext==='png'?'png':'jpg',img=String(b.image);if(!img.startsWith(MAGIC[ext]))return out({error:'admin.badType'},400);if(img.length>11e6)return out({error:'admin.big'},400);image=`assets/artworks/${m[1]}-${Date.now().toString(36)}.${ext}`;const up=await gh(`/contents/${image}`,{method:'PUT',body:JSON.stringify({message:`Replace artwork image ${m[1]}`,content:img,branch:env.BRANCH})});if(!up.ok)return out({error:'admin.err'},502)}if(!(await run({op:'update',id:m[1],...f,...(image?{image}:{})})).ok)return out({error:'admin.err'},502);return out({id:m[1]},202)}
   if(req.method==='DELETE'&&m[1]){if(!(await run({op:'delete',id:m[1]})).ok)return out({error:'admin.err'},502);return out({id:m[1]},202)}
   return out({error:'admin.err'},405);
  }catch{return out({error:'admin.err'},500)}

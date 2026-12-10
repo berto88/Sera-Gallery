@@ -25,7 +25,7 @@ Ningún token ni contraseña está en el frontend.
    npx wrangler deploy
    ```
 5. En `js/config.js` pon la URL del Worker en `api`, y tu correo, Instagram y nombre. Haz commit y push.
-6. Entra en `https://TU-USUARIO.github.io/REPO/admin.html`, inicia sesión y sube una obra. Tarda 1–2 minutos en aparecer (Action + Pages); el panel lo detecta solo.
+6. Entra en `https://TU-USUARIO.github.io/REPO/admin.html`, inicia sesión y gestiona la galería. La guía para la administración está disponible en `manual.html`. Los cambios de obras tardan normalmente 1–2 minutos en aparecer (Action + Pages); el panel lo detecta solo.
 
 ## Personalización
 - Textos y traducciones: `js/translations.js`. Datos de contacto, fotos y URL del backend: `js/config.js`.
@@ -40,7 +40,10 @@ Ningún token ni contraseña está en el frontend.
 
 ## Ampliación: colecciones, proceso creativo e inspiración
 - **Datos**: `data/collections.json`, `creative-process.json`, `inspiration.json` (ids únicos; las colecciones referencian ids de obras, una obra puede estar en varias; los procesos referencian una obra con `artwork`). Imágenes en `assets/collections|creative-process|inspiration/`.
-- **Panel** (`admin.html`): pestañas Obras · Colecciones · Proceso creativo · Inspiración. El Worker ahora también expone `GET/PUT /data/<nombre>` y `POST /upload`, y confirma los cambios en GitHub con la Contents API. **Vuelve a desplegar el Worker** (`npx wrangler deploy`) tras actualizar `worker/worker.js`.
+- **Panel** (`admin.html`): pestañas Obras · Colecciones · Proceso creativo · Inspiración. Permite editar y eliminar obras, sustituir sus imágenes y gestionar colecciones, etapas e inspiración. El Worker expone `GET/PUT /data/<nombre>` y `POST /upload`, y confirma los cambios en GitHub con la Contents API. **Vuelve a desplegar el Worker** (`npx wrangler deploy`) tras actualizar `worker/worker.js`.
 - **Vista previa**: las publicaciones en borrador (`published:false`) no se muestran al público; el botón *Vista previa* abre la página con `#preview`, que las incluye. Ojo: en un repositorio público el JSON de borradores es legible.
 - **Galería**: puertas → vestíbulo de exposiciones → exposición (`gallery.html#c=<id>`). Obra concreta: `gallery.html#w=<id>`.
 - Al eliminar una obra, las colecciones que la citan simplemente dejan de mostrarla; al guardar la colección desaparece su referencia.
+
+## Guía para administrar la galería
+La página `manual.html` está enlazada desde el pie de la web y desde el panel de administración. Explica cómo iniciar sesión, añadir/editar/eliminar obras, gestionar colecciones, proceso creativo e inspiración, usar borradores y entender los estados de publicación.

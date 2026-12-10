@@ -75,6 +75,11 @@ jobs:
 
           const artworks = JSON.parse(fs.readFileSync(file, 'utf8'));
           const index = artworks.findIndex(item => item.id === id);
+          const removeUnusedImage = (image, exceptId) => {
+            if (!image || !/^assets\/artworks\/[a-zA-Z0-9._-]+$/.test(image)) return;
+            if (artworks.some(item => item.id !== exceptId && item.image === image)) return;
+            if (fs.existsSync(image)) fs.unlinkSync(image);
+          };
 
           if (op === 'add') {
             if (index !== -1) throw new Error(`Artwork already exists: ${id}`);
@@ -113,9 +118,18 @@ jobs:
               en: process.env.DESC_EN || ''
             };
             artworks[index].year = year;
+            const image = process.env.IMAGE_PATH || '';
+            if (image) {
+              if (!image.startsWith('assets/artworks/')) throw new Error('Invalid artwork image path');
+              const oldImage = artworks[index].image;
+              artworks[index].image = image;
+              if (oldImage !== image) removeUnusedImage(oldImage, id);
+            }
           } else {
             if (index === -1) throw new Error(`Artwork not found: ${id}`);
+            const oldImage = artworks[index].image;
             artworks.splice(index, 1);
+            removeUnusedImage(oldImage, id);
           }
 
           fs.writeFileSync(file, JSON.stringify(artworks, null, 2) + '\n');
@@ -125,7 +139,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/artworks.json
+          git add -A data/artworks.json assets/artworks/
           if git diff --cached --quiet; then
             echo "No catalog changes to commit."
           else
